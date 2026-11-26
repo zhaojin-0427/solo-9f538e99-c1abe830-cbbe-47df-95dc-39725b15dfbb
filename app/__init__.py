@@ -1,0 +1,8 @@
+"""口述影像混音服务 (audio description mixing service)."""
+
+SAMPLE_RATE = 48000
+SAMPLE_WIDTH_BYTES = 2
+CHANNELS = 1
+MS_PER_SECOND = 1000
+SAMPLES_PER_MS = SAMPLE_RATE // MS_PER_SECOND  # 48
+MAX_NARRATIONS = 32
