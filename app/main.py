@@ -10,8 +10,10 @@ from fastapi.responses import JSONResponse, Response
 
 from . import MAX_NARRATIONS, SAMPLE_RATE
 from .audio import AudioFormatError, mix, read_wav, write_wav
-from .jobs import Job, JobStore
+from .jobs import Job
+from .preview_routes import router as preview_router
 from .schemas import Plan
+from .state import job_store
 from .solver import (
     Clip,
     NoFeasibleScheduleError,
@@ -24,12 +26,16 @@ app = FastAPI(
     description=(
         "上传 48kHz/16bit/单声道 PCM 原声 WAV、对白时段与最多 32 条口述"
         "（每条含长/短两版录音），服务自动选择版本与位置，使长版保留最多，"
-        "输出混音 WAV 与排程清单。排不下全部口述时返回 422 且不生成混音。"
+        "输出混音 WAV 与排程清单。排不下全部口述时返回 422 且不生成混音。\n\n"
+        "新增**试播**：用任务号开一场试播，按采样数领取带起止标记的可播放 "
+        "WAV 段；主持人填入最迟暂停采样位置后，服务依据清单中的对白/口述时段，"
+        "从首个未交付采样起找期限内、其后至少 500ms 连续空档的最早停点，"
+        "一次只约一个；跨停点的段只交付停点前采样，到点暂停，resume 后续取。"
     ),
-    version="1.0.0",
+    version="1.1.0",
 )
 
-job_store = JobStore()
+app.include_router(preview_router)
 
 
 @app.exception_handler(RequestValidationError)
